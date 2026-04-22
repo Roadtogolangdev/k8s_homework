@@ -1,0 +1,11 @@
+prometheusRule:
+  enabled: false
+
+serviceMonitor:
+  enabled: true
+  defaults:
+    module: http_2xx
+  targets:
+    - name: yamlwarrior
+      url: https://yamlwarrior.ru
+      interval: 30s

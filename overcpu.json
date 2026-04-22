@@ -1,0 +1,15 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [{
+          "name": "pulse-api",
+          "resources": {
+            "requests": {"cpu": "99"},
+            "limits": {"cpu": "99"}
+          }
+        }]
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# k8s/servicemonitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: pulse-api
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: pulse-api
+  namespaceSelector:
+    matchNames:
+      - app
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s

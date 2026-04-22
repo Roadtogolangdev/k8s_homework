@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pulse-api
+  namespace: app
+spec:
+  replicas: 2                    # 2 копии для отказоустойчивости
+  selector:
+    matchLabels:
+      app: pulse-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                # поднять +1 Pod перед убийством старого
+      maxUnavailable: 0          # ноль даунтайма
+  template:
+    metadata:
+      labels:
+        app: pulse-api
+      annotations:
+        # Prometheus автоматически найдёт этот Pod и начнёт scrape
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: pulse-api
+        image: pulse-api:v1
+        imagePullPolicy: IfNotPresent   # важно для локальной разработки (не тянуть из registry)
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+        resources:
+          requests:              # гарантированные ресурсы
+            cpu: 50m             # 50 millicores = 0.05 CPU
+            memory: 64Mi
+          limits:               # максимум (OOMKilled если превысит)
+            cpu: 200m
+            memory: 128Mi
+
+        # Liveness: «жив ли контейнер?» Если нет — убить и перезапустить
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10  # подождать 10с после старта
+          periodSeconds: 15
+          failureThreshold: 3
+
+        # Readiness: «готов ли принимать трафик?» Если нет — убрать из балансировки
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3

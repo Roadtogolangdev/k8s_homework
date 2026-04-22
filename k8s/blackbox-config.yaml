@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: Probe
+metadata:
+  name: yamlwarrior
+  namespace: monitoring
+spec:
+  prober:
+    url: blackbox-prometheus-blackbox-exporter:9115
+  targets:
+    staticConfig:
+      static:
+        - https://yamlwarrior.ru
+  module: http_2xx
+  interval: 30s
